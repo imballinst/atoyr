@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 
 import { useIsMobile } from '~/api/hooks';
 import type { LatestSchema } from '~/lib/settings';
+import { resolveSessionTopic } from '~/lib/settings';
 
 import { type GameState } from '../lib/game';
 import { Leaderboard } from './Leaderboard';
@@ -135,7 +136,7 @@ export function ResultsScreen({
       </div>
 
       <div className="pt-6 w-full min-h-[270px]">
-        <Leaderboard settings={settings} limit={5} HeadingComponent="h2" />
+        <Leaderboard settings={{ mode: settings.mode, topic: resolveSessionTopic(settings) }} limit={5} HeadingComponent="h2" />
       </div>
     </>
   );

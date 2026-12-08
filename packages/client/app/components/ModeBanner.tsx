@@ -1,20 +1,27 @@
-import type { SessionMode, SessionTopic } from '~/api/gen';
+import type { LatestSchema } from '~/lib/settings';
 
 interface ModeBannerProps {
-  mode: SessionMode;
-  topic: SessionTopic;
+  mode: LatestSchema['mode'];
+  topic: LatestSchema['topic'];
+  difficulty: LatestSchema['difficulty'];
 }
 
-const TOPIC_LABELS: Record<SessionTopic, string> = {
+const TOPIC_LABELS: Record<LatestSchema['topic'], string> = {
   'english-words': 'English Words',
   'indonesian-politician-quotes': 'Indonesian Politician Quotes',
 };
 
-export function ModeBanner({ mode, topic }: ModeBannerProps) {
+export function topicLabel(topic: LatestSchema['topic'], difficulty: LatestSchema['difficulty']) {
+  if (topic === 'indonesian-politician-quotes') return TOPIC_LABELS[topic];
+  return `${TOPIC_LABELS[topic]} · ${difficulty[0].toUpperCase()}${difficulty.slice(1)}`;
+}
+
+export function ModeBanner({ mode, topic, difficulty }: ModeBannerProps) {
   const isBlind = mode === 'blind';
   const emoji = isBlind ? '🚫' : '🍦';
   const modeLabel = isBlind ? 'BLIND MODE' : 'Vanilla mode';
-  const modeLabelAndTopic = `${modeLabel} + ${TOPIC_LABELS[topic]}`;
+  const label = topicLabel(topic, difficulty);
+  const modeLabelAndTopic = `${modeLabel} + ${label}`;
 
   return (
     <div
@@ -22,7 +29,7 @@ export function ModeBanner({ mode, topic }: ModeBannerProps) {
         isBlind ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'
       } ${modeLabelAndTopic.length > 40 ? 'text-xs' : 'text-sm'}`}
       role="status"
-      aria-label={`${isBlind ? 'Blind' : 'Vanilla'} mode, ${TOPIC_LABELS[topic]} topic`}
+      aria-label={`${isBlind ? 'Blind' : 'Vanilla'} mode, ${label} topic`}
     >
       {emoji} {modeLabelAndTopic} {emoji}
     </div>

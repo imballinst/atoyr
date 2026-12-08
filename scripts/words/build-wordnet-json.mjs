@@ -1,27 +1,29 @@
-import fs from "fs/promises";
-import path from "path";
+import fs from 'fs/promises';
+import path from 'path';
 
-// Regenerates packages/server/topics/english-words.json from the WordNet 3.1
-// drop in scripts/words/wordnet/ (https://wordnet.princeton.edu/download).
+// Regenerates the English words topic files in packages/server/topics/ from the
+// WordNet 3.1 drop in scripts/words/wordnet/ (https://wordnet.princeton.edu/download).
 //
 // Candidate words are 5-letter lowercase lemmas from index.{noun,verb,adj,adv};
 // definitions come from the matching data.{noun,verb,adj,adv} gloss, joined by
 // synset offset (zero-padded to 8 digits). When a word has several senses, WordNet's
 // own tag-ranked sense order is used with a noun > adj > verb > adv preference, and
 // noun.person senses are excluded so proper names never appear as answers.
+//
+// Words are also split into difficulty topics by polysemy (total number of senses
+// across parts of speech), which tracks how common a word is:
+//   easy   = polysemy >= 3  -> english-words-easy.json
+//   medium = polysemy == 2  -> english-words-medium.json
+//   hard   = polysemy <= 1  -> english-words.json (continues the original topic
+//                              id, so the existing leaderboard stays populated)
 
-const WORDNET_DIR = path.join(process.cwd(), "scripts/words/wordnet");
-const OUTPUT_PATH = path.join(
-  process.cwd(),
-  "packages/server/topics/english-words.json",
-);
+const WORDNET_DIR = path.join(process.cwd(), 'scripts/words/wordnet');
+const TOPICS_DIR = path.join(process.cwd(), 'packages/server/topics');
 
-const POS_ORDER = ["noun", "verb", "adj", "adv"];
+const POS_ORDER = ['noun', 'verb', 'adj', 'adv'];
 
 function dataLines(content) {
-  return content
-    .split("\n")
-    .filter((line) => line.length > 0 && !line.startsWith(" "));
+  return content.split('\n').filter((line) => line.length > 0 && !line.startsWith(' '));
 }
 
 function parseDataIntoMap(content) {
@@ -31,20 +33,20 @@ function parseDataIntoMap(content) {
     const offset = parts[0];
     if (!/^[0-9]+$/.test(offset)) continue;
     const lexFilenum = Number(parts[1]);
-    const glossIdx = raw.indexOf("|");
-    const gloss = glossIdx >= 0 ? raw.slice(glossIdx + 1).trim() : "";
-    map.set(offset.padStart(8, "0"), { lexFilenum, gloss });
+    const glossIdx = raw.indexOf('|');
+    const gloss = glossIdx >= 0 ? raw.slice(glossIdx + 1).trim() : '';
+    map.set(offset.padStart(8, '0'), { lexFilenum, gloss });
   }
   return map;
 }
 
 function sanitizeGloss(gloss) {
   return gloss
-    .replace(/"[^"]*"/g, "")
-    .replace(/\([^)]*\)/g, "")
-    .split(";")[0]
+    .replace(/"[^"]*"/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .split(';')[0]
     .trim()
-    .replace(/\s+/g, " ");
+    .replace(/\s+/g, ' ');
 }
 
 const LEX_FILES = {
@@ -97,8 +99,7 @@ const LEX_FILES = {
   },
 };
 
-const isPersonSense = (pos, lexFilenum) =>
-  pos === "noun" && lexFilenum === LEX_FILES.noun.person;
+const isPersonSense = (pos, lexFilenum) => pos === 'noun' && lexFilenum === LEX_FILES.noun.person;
 
 const POS_PREF = { noun: 0, adj: 1, verb: 2, adv: 3 };
 
@@ -109,13 +110,14 @@ function senseScore(pos, indexRank, tagsense) {
 (async () => {
   const glossByOffsetByPos = {};
   for (const pos of POS_ORDER) {
-    const data = await fs.readFile(path.join(WORDNET_DIR, `data.${pos}`), "utf-8");
+    const data = await fs.readFile(path.join(WORDNET_DIR, `data.${pos}`), 'utf-8');
     glossByOffsetByPos[pos] = parseDataIntoMap(data);
   }
 
   const sensesByWord = new Map();
+  const polysemyByWord = new Map();
   for (const pos of POS_ORDER) {
-    const index = await fs.readFile(path.join(WORDNET_DIR, `index.${pos}`), "utf-8");
+    const index = await fs.readFile(path.join(WORDNET_DIR, `index.${pos}`), 'utf-8');
     for (const raw of dataLines(index)) {
       // index line layout (WordNet 3.1 files):
       //   A "sense" is one distinct meaning of a word; each sense maps to a synset
@@ -143,7 +145,7 @@ function senseScore(pos, indexRank, tagsense) {
       // The pointer count varies per word, so offsets only start once every
       // pointer symbol of that count has been skipped (here at fields[9+]).
       const fields = raw.split(/\s+/);
-      const word = fields[0].replace(/_/g, " ");
+      const word = fields[0].replace(/_/g, ' ');
       if (!/^[a-z]{5}$/.test(word)) continue;
 
       const pointerCount = Number(fields[3]);
@@ -151,10 +153,10 @@ function senseScore(pos, indexRank, tagsense) {
 
       const tagsenseCount = Number(fields[4 + pointerCount]);
       const senseCount = Number(fields[5 + pointerCount]);
-      const offsets = fields
-        .slice(6 + pointerCount)
-        .filter((f) => /^[0-9]{8}$/.test(f));
+      const offsets = fields.slice(6 + pointerCount).filter((f) => /^[0-9]{8}$/.test(f));
       if (offsets.length < senseCount || offsets.length === 0) continue;
+
+      polysemyByWord.set(word, (polysemyByWord.get(word) ?? 0) + offsets.length);
 
       // Glosses live in the data.* file, keyed by synset offset. A word can
       // span the same phrase across POS (e.g. "light" noun/verb/adj), so we
@@ -189,7 +191,7 @@ function senseScore(pos, indexRank, tagsense) {
     }
   }
 
-  const words = [];
+  const wordsByDifficulty = { easy: [], medium: [], hard: [] };
   for (const [word, senses] of sensesByWord) {
     // Pick one gloss per word: POS preference (noun > adj > verb > adv) beats
     // tag rank, so a common noun/adj sense wins over a verb sense even when
@@ -207,15 +209,23 @@ function senseScore(pos, indexRank, tagsense) {
     const definition = sanitizeGloss(best.gloss);
     if (definition.length < 5) continue;
 
-    words.push({ word, definition });
+    const polysemy = polysemyByWord.get(word) ?? 1;
+    const difficulty = polysemy >= 3 ? 'easy' : polysemy === 2 ? 'medium' : 'hard';
+    wordsByDifficulty[difficulty].push({ word, definition });
   }
 
-  words.sort((a, b) => a.word.localeCompare(b.word));
+  const outputPaths = {
+    easy: 'english-words-easy.json',
+    medium: 'english-words-medium.json',
+    hard: 'english-words.json',
+  };
 
-  await fs.writeFile(
-    OUTPUT_PATH,
-    `${JSON.stringify({ lang: "en-US", words }, null, 2)}\n`,
-  );
+  for (const [difficulty, words] of Object.entries(wordsByDifficulty)) {
+    words.sort((a, b) => a.word.localeCompare(b.word));
 
-  console.log(`wrote ${words.length} words -> ${OUTPUT_PATH}`);
+    const outputPath = path.join(TOPICS_DIR, outputPaths[difficulty]);
+    await fs.writeFile(outputPath, `${JSON.stringify({ lang: 'en-US', words }, null, 2)}\n`);
+
+    console.log(`wrote ${words.length} words -> ${outputPath}`);
+  }
 })();

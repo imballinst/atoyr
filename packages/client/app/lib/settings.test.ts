@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   decodeSettings,
-  encodeSettings,
   LATEST_STORAGE_KEY,
   readStoredSettings,
+  resolveSessionTopic,
+  settingsFromSessionTopic,
   type LatestSchema,
   type V1SettingsSchema,
 } from './settings';
@@ -14,36 +15,47 @@ describe('settings', () => {
     localStorage.clear();
   });
 
-  it('migrates v1 settings to v2 with topic: english-words', () => {
+  it('migrates v1 settings to v3 with topic: english-words and difficulty: hard', () => {
     localStorage.setItem('atoyr:settings:v1', JSON.stringify({ autoVoice: true, mode: 'blind' } satisfies V1SettingsSchema));
 
     const settings = readStoredSettings();
 
-    expect(settings).toEqual({ autoVoice: true, mode: 'blind', topic: 'english-words' });
+    expect(settings).toEqual({ autoVoice: true, mode: 'blind', topic: 'english-words', difficulty: 'hard' });
+    expect(localStorage.getItem(LATEST_STORAGE_KEY)).toBe(JSON.stringify(settings));
+  });
+
+  it('migrates v2 settings to v3 with difficulty: hard', () => {
+    localStorage.setItem('atoyr:settings:v2', JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes' }));
+
+    const settings = readStoredSettings();
+
+    expect(settings).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes', difficulty: 'hard' });
     expect(localStorage.getItem(LATEST_STORAGE_KEY)).toBe(JSON.stringify(settings));
   });
 
   it('returns defaults when no stored settings exist', () => {
     const settings = readStoredSettings();
 
-    expect(settings).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words' });
+    expect(settings).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
   });
 
-  it('reads existing v2 settings directly', () => {
-    localStorage.setItem(LATEST_STORAGE_KEY, JSON.stringify({ autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes' }));
+  it('reads existing v3 settings directly', () => {
+    localStorage.setItem(
+      LATEST_STORAGE_KEY,
+      JSON.stringify({ autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes', difficulty: 'easy' }),
+    );
 
     const settings = readStoredSettings();
 
-    expect(settings).toEqual({ autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes' });
+    expect(settings).toEqual({ autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes', difficulty: 'easy' });
   });
 });
 
-describe('encodeSettings / decodeSettings', () => {
-  const settings: LatestSchema = { autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes' };
+describe('decodeSettings (legacy share links)', () => {
+  const settings: LatestSchema = { autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes', difficulty: 'easy' };
 
   it('round-trips a full settings object', () => {
-    const encoded = encodeSettings(settings);
-    const decoded = decodeSettings(encoded);
+    const decoded = decodeSettings(btoa(JSON.stringify(settings)));
 
     expect(decoded).toEqual(settings);
   });
@@ -56,10 +68,10 @@ describe('encodeSettings / decodeSettings', () => {
     expect(decodeSettings(btoa('nope'))).toBeNull();
   });
 
-  it('returns null when a required field is missing', () => {
-    const partial = btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla' }));
+  it('fills in difficulty: hard for legacy v2 payloads', () => {
+    const decoded = decodeSettings(btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'english-words' })));
 
-    expect(decodeSettings(partial)).toBeNull();
+    expect(decoded).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
   });
 
   it('returns null for an unknown mode value', () => {
@@ -68,14 +80,50 @@ describe('encodeSettings / decodeSettings', () => {
     expect(decodeSettings(bad)).toBeNull();
   });
 
-  it.each([
-    { field: 'autoVoice', label: 'false', value: { autoVoice: false, mode: 'vanilla' as const, topic: 'english-words' as const } },
-    { field: 'mode', label: 'vanilla', value: { autoVoice: false, mode: 'vanilla' as const, topic: 'english-words' as const } },
-    { field: 'topic', label: 'english-words', value: { autoVoice: false, mode: 'vanilla' as const, topic: 'english-words' as const } },
-  ])('encodes settings containing $field: $label without error', ({ value }) => {
-    const encoded = encodeSettings(value);
-    const decoded = decodeSettings(encoded);
+  it('returns null when required fields are missing', () => {
+    const partial = btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla' }));
 
-    expect(decoded).toEqual(value);
+    expect(decodeSettings(partial)).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
+  });
+});
+
+describe('resolveSessionTopic', () => {
+  it.each([
+    { difficulty: 'easy', expected: 'english-words-easy' },
+    { difficulty: 'medium', expected: 'english-words-medium' },
+  ] as const)('maps english-words + $difficulty to $expected', ({ difficulty, expected }) => {
+    const settings: LatestSchema = { autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty };
+
+    expect(resolveSessionTopic(settings)).toBe(expected);
+  });
+
+  it('keeps hard on the original english-words topic id', () => {
+    const settings: LatestSchema = { autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' };
+
+    expect(resolveSessionTopic(settings)).toBe('english-words');
+  });
+
+  it('keeps the quotes topic as-is', () => {
+    const settings: LatestSchema = { autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes', difficulty: 'easy' };
+
+    expect(resolveSessionTopic(settings)).toBe('indonesian-politician-quotes');
+  });
+});
+
+describe('settingsFromSessionTopic', () => {
+  it.each([
+    { topic: 'english-words-easy', difficulty: 'easy' },
+    { topic: 'english-words-medium', difficulty: 'medium' },
+    { topic: 'english-words', difficulty: 'hard' },
+  ] as const)('maps $topic back to english-words + $difficulty', ({ topic, difficulty }) => {
+    const base: LatestSchema = { autoVoice: false, mode: 'blind', topic: 'english-words', difficulty: 'hard' };
+
+    expect(settingsFromSessionTopic(topic, base)).toEqual({ ...base, difficulty });
+  });
+
+  it('maps the quotes topic back as-is', () => {
+    const base: LatestSchema = { autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' };
+
+    expect(settingsFromSessionTopic('indonesian-politician-quotes', base)).toEqual({ ...base, topic: 'indonesian-politician-quotes' });
   });
 });

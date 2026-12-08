@@ -76,7 +76,7 @@ describe('StartScreen', () => {
   });
 
   it('uses the persisted auto-voice value in the settings modal', async () => {
-    writeStoredSettings({ autoVoice: true, mode: 'vanilla', topic: 'english-words' });
+    writeStoredSettings({ autoVoice: true, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
     const user = userEvent.setup();
     renderScreen();
 

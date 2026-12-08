@@ -77,7 +77,9 @@ func NewStatsService(db *gorm.DB, topics []string) *StatsService {
 // When adding a new topic, decide whether it supports blind mode and update
 // this set (mirrored by the game routes validation).
 var BlindSupportedTopics = map[string]bool{
-	"english-words": true,
+	"english-words":        true,
+	"english-words-easy":   true,
+	"english-words-medium": true,
 }
 
 func modeTopicKey(mode, topic string) string {

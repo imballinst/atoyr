@@ -84,7 +84,7 @@ export default function Home() {
 
   return (
     <>
-      <ModeBanner mode={state.settings.mode} topic={state.settings.topic} />
+      <ModeBanner mode={state.settings.mode} topic={state.settings.topic} difficulty={state.settings.difficulty} />
       {content()}
     </>
   );

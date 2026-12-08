@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import type { LeaderboardPeriod, SessionTopicLeaderboard } from '~/api/gen';
-import { readStoredSettings, writeStoredSettings, type LatestSchema } from '~/lib/settings';
+import { readStoredSettings, resolveSessionTopic, settingsFromSessionTopic, writeStoredSettings, type LatestSchema } from '~/lib/settings';
 
 import { GAME_DURATION_SECONDS, setGameEndsAt, type GameState } from '../lib/game';
 import { apiQuery, apiResumeGame, apiStartGame, apiSubmitAnswer, apiSubscribeToSSE } from './client';
@@ -57,7 +57,10 @@ export function useGame(shouldContinueGame: boolean, defaultSettings: LatestSche
 
   const startGame = useCallback(async (settings: LatestSchema, action: 'start' | 'resume' = 'start') => {
     try {
-      const response = action === 'start' ? await apiStartGame(settings, []) : await apiResumeGame();
+      const response =
+        action === 'start'
+          ? await apiStartGame({ autoVoice: settings.autoVoice, mode: settings.mode, topic: resolveSessionTopic(settings) }, [])
+          : await apiResumeGame();
       setGameEndsAt(response.remainingSeconds);
 
       if (isBeforeUnloadFnRef.current) {
@@ -205,7 +208,15 @@ export function useGame(shouldContinueGame: boolean, defaultSettings: LatestSche
     queryFn: async () => {
       try {
         const response = await apiResumeGame();
-        await startGame({ autoVoice: response.autoVoice, mode: response.mode, topic: response.topic }, 'resume');
+        await startGame(
+          settingsFromSessionTopic(response.topic, {
+            autoVoice: response.autoVoice,
+            mode: response.mode,
+            topic: 'english-words',
+            difficulty: 'hard',
+          }),
+          'resume',
+        );
         return response;
       } catch (err) {
         console.warn('No active session to resume');

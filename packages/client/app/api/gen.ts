@@ -473,9 +473,14 @@ export interface components {
     /** @enum {string} */
     SessionMode: 'vanilla' | 'blind';
     /** @enum {string} */
-    SessionTopic: 'english-words' | 'indonesian-politician-quotes';
+    SessionTopic: 'english-words' | 'english-words-easy' | 'english-words-medium' | 'indonesian-politician-quotes';
     /** @enum {string} */
-    SessionTopicLeaderboard: 'english-words' | 'indonesian-politician-quotes' | 'english-words-july-2026';
+    SessionTopicLeaderboard:
+      | 'english-words'
+      | 'english-words-easy'
+      | 'english-words-medium'
+      | 'indonesian-politician-quotes'
+      | 'english-words-july-2026';
     /** @enum {string} */
     LeaderboardPeriod: 'alltime' | 'monthly';
   };

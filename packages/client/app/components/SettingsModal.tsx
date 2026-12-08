@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
-import type { SessionMode, SessionTopic } from '~/api/gen';
-import { encodeSettings, type LatestSchema } from '~/lib/settings';
+import type { SessionMode } from '~/api/gen';
+import type { LatestSchema } from '~/lib/settings';
 
 import { SharedDialog } from './Dialog';
 
@@ -15,7 +15,9 @@ interface Props {
 export function SettingsModal({ triggerText = 'Settings', triggerClassnames = '', settings, updateSettings }: Props) {
   const modeId = useId();
   const topicId = useId();
+  const difficultyId = useId();
   const isIndonesianTopic = settings.topic === 'indonesian-politician-quotes';
+  const isEnglishTopic = settings.topic === 'english-words';
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -25,7 +27,7 @@ export function SettingsModal({ triggerText = 'Settings', triggerClassnames = ''
   };
 
   const handleTopicChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const topic = e.target.value as SessionTopic;
+    const topic = e.target.value as LatestSchema['topic'];
     if (topic === 'indonesian-politician-quotes') {
       updateSettings({ topic, mode: 'vanilla' });
     } else {
@@ -33,11 +35,16 @@ export function SettingsModal({ triggerText = 'Settings', triggerClassnames = ''
     }
   };
 
-  const handleShare = async () => {
-    const url = `${location.origin}/?settings=${encodeSettings(settings)}`;
+  const shareUrl = () => {
+    const params = new URLSearchParams({ topic: settings.topic });
+    if (isEnglishTopic) params.set('difficulty', settings.difficulty);
+    if (settings.mode !== 'vanilla') params.set('mode', settings.mode);
+    return `${location.origin}/play?${params.toString()}`;
+  };
 
+  const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shareUrl());
       setCopied(true);
       clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => setCopied(false), 2000);
@@ -127,6 +134,37 @@ export function SettingsModal({ triggerText = 'Settings', triggerClassnames = ''
           </p>
         </div>
 
+        {isEnglishTopic && (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-x-2">
+              <div className="text-sm">Difficulty</div>
+
+              <div>
+                <select
+                  id={difficultyId}
+                  className="text-sm text-right [text-align-last:right]"
+                  onChange={(e) => {
+                    updateSettings({ difficulty: e.target.value as LatestSchema['difficulty'] });
+                  }}
+                  value={settings.difficulty}
+                >
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+            </div>
+
+            <p className="text-xs text-dark-text-secondary text-left">
+              {settings.difficulty === 'easy'
+                ? 'Common English words with several meanings.'
+                : settings.difficulty === 'medium'
+                  ? 'Words you have probably seen before.'
+                  : 'Obscure dictionary words. Most 5-letter English words live here.'}
+            </p>
+          </div>
+        )}
+
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <div className="text-sm">Text-to-speech</div>
@@ -159,7 +197,7 @@ export function SettingsModal({ triggerText = 'Settings', triggerClassnames = ''
             <input
               type="text"
               readOnly
-              value={`${location.origin}/?settings=${encodeSettings(settings)}`}
+              value={shareUrl()}
               className="flex-1 text-sm bg-dark-bg-tertiary border border-r-0 border-dark-border-primary rounded-l px-3 py-2 text-dark-text-secondary outline-none"
               onFocus={(e) => e.target.select()}
             />

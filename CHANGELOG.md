@@ -1,3 +1,11 @@
+# December 2026
+
+## Week 2
+
+- New feature: Added word difficulty for English Words; pick Easy, Medium, or Hard in the Settings modal. Easy and Medium have their own leaderboards, and Hard continues the existing English Words leaderboard.
+- New feature: Share links now use readable URLs like /play?topic=english-words&difficulty=easy&mode=blind instead of encoded settings. Old share links still work.
+- Adjusted the English Words pool: Easy contains common words with several meanings, Medium words you have probably seen before, and Hard obscure dictionary words.
+
 # September 2026
 
 ## Week 3

@@ -4,6 +4,7 @@ import { useId, useState, type JSX } from 'react';
 
 import type { LeaderboardPeriod, SessionMode, SessionTopicLeaderboard } from '~/api/gen';
 import { getFinalScore } from '~/lib/game';
+import { splitSessionTopic, type LatestSchema } from '~/lib/settings';
 
 import { useLeaderboard, useLeaderboardPercentile, type LeaderboardSettings } from '../api/hooks';
 
@@ -12,10 +13,28 @@ interface PeriodButtonGroupProps {
   onChange: (period: LeaderboardPeriod) => void;
 }
 
-const LEADERBOARD_OPTIONS: Array<{ label: string; value: SessionTopicLeaderboard }> = [
-  { value: 'english-words', label: 'English Words' },
-  { value: 'indonesian-politician-quotes', label: 'Indonesian Politician Quotes' },
-  { value: 'english-words-july-2026', label: 'English Words, July 2026' },
+interface LeaderboardOption {
+  label: string;
+  value: string;
+  topic: SessionTopicLeaderboard;
+  byDifficulty: boolean;
+}
+
+const LEADERBOARD_OPTIONS: LeaderboardOption[] = [
+  { label: 'English Words', value: 'english-words', topic: 'english-words', byDifficulty: true },
+  {
+    label: 'Indonesian Politician Quotes',
+    value: 'indonesian-politician-quotes',
+    topic: 'indonesian-politician-quotes',
+    byDifficulty: false,
+  },
+  { label: 'English Words, July 2026', value: 'english-words-july-2026', topic: 'english-words-july-2026', byDifficulty: false },
+];
+
+const DIFFICULTY_OPTIONS: { value: LatestSchema['difficulty']; label: string }[] = [
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' },
 ];
 
 const PERIOD_OPTIONS: { value: LeaderboardPeriod; label: string }[] = [
@@ -65,18 +84,23 @@ export function Leaderboard({
 }) {
   const [mode, setMode] = useState(settings?.mode);
   const modeId = useId();
-  const [topic, setTopic] = useState(settings?.topic);
+  const [topicValue, setTopicValue] = useState(leaderboardSelection(settings?.topic).value);
   const topicId = useId();
+  const [difficulty, setDifficulty] = useState<LatestSchema['difficulty']>(leaderboardSelection(settings?.topic).difficulty ?? 'hard');
+  const difficultyId = useId();
   const [period, setPeriod] = useState<LeaderboardPeriod>('alltime');
 
-  const leaderboardQuery = useLeaderboard({ mode, topic }, period, undefined, limit);
-  const percentileQuery = useLeaderboardPercentile({ mode, topic }, period);
+  const selected = LEADERBOARD_OPTIONS.find((option) => option.value === topicValue) ?? LEADERBOARD_OPTIONS[0];
+  const sessionTopic: SessionTopicLeaderboard =
+    selected.byDifficulty && difficulty !== 'hard' ? `english-words-${difficulty}` : selected.topic;
+  const isEnglishWordsTopic = selected.byDifficulty;
+  const leaderboardQuery = useLeaderboard({ mode, topic: sessionTopic }, period, undefined, limit);
+  const percentileQuery = useLeaderboardPercentile({ mode, topic: sessionTopic }, period);
   const leaderboardEntries = leaderboardQuery.data?.entries;
   const percentile = percentileQuery.data?.percentile;
   const rank = percentileQuery.data?.rank;
 
   const pretext = buildPretext({ percentile, rank });
-  const isIndonesianTopic = topic === 'indonesian-politician-quotes';
 
   return (
     <div className="flex flex-col h-full w-full gap-y-2">
@@ -90,7 +114,7 @@ export function Leaderboard({
       </p>
 
       <div className="flex gap-3 items-start flex-wrap">
-        {!settings?.mode && (
+        {isEnglishWordsTopic && !settings?.mode && (
           <div className="flex flex-col gap-1 text-dark-text-secondary">
             <label htmlFor={modeId} className="text-xs">
               Mode
@@ -98,14 +122,10 @@ export function Leaderboard({
 
             <select
               id={modeId}
-              className={
-                'text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent' +
-                (isIndonesianTopic ? ' cursor-not-allowed text-dark-text-muted' : '')
-              }
+              className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
               onChange={(e) => {
                 setMode(e.target.value as SessionMode);
               }}
-              disabled={isIndonesianTopic}
               value={mode}
             >
               <option value="vanilla">Vanilla</option>
@@ -124,16 +144,38 @@ export function Leaderboard({
               id={topicId}
               className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
               onChange={(e) => {
-                const newTopic = e.target.value as SessionTopicLeaderboard;
+                setTopicValue(e.target.value);
 
-                setTopic(newTopic);
-                if (newTopic === 'indonesian-politician-quotes') {
+                if (e.target.value === 'indonesian-politician-quotes') {
                   setMode('vanilla' as SessionMode);
                 }
               }}
-              value={topic}
+              value={topicValue}
             >
               {LEADERBOARD_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {isEnglishWordsTopic && !settings?.topic && (
+          <div className="flex flex-col gap-1 text-dark-text-secondary">
+            <label htmlFor={difficultyId} className="text-xs">
+              Difficulty
+            </label>
+
+            <select
+              id={difficultyId}
+              className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
+              onChange={(e) => {
+                setDifficulty(e.target.value as LatestSchema['difficulty']);
+              }}
+              value={difficulty}
+            >
+              {DIFFICULTY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
@@ -187,6 +229,14 @@ function buildPretext({ percentile, rank }: { percentile?: number; rank?: number
       Your result was better than <Percentile value={percentile} />% of players!
     </span>
   );
+}
+
+function leaderboardSelection(topic?: SessionTopicLeaderboard): { value: string; difficulty?: LatestSchema['difficulty'] } {
+  if (!topic) return { value: 'english-words', difficulty: 'hard' };
+  if (topic === 'english-words-july-2026') return { value: topic };
+
+  const { base, difficulty } = splitSessionTopic(topic);
+  return { value: base, difficulty };
 }
 
 function Percentile({ value }: { value: number }) {

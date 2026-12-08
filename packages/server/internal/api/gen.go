@@ -51,6 +51,8 @@ func (e SessionMode) Valid() bool {
 // Defines values for SessionTopic.
 const (
 	SessionTopicEnglishWords               SessionTopic = "english-words"
+	SessionTopicEnglishWordsEasy           SessionTopic = "english-words-easy"
+	SessionTopicEnglishWordsMedium         SessionTopic = "english-words-medium"
 	SessionTopicIndonesianPoliticianQuotes SessionTopic = "indonesian-politician-quotes"
 )
 
@@ -58,6 +60,10 @@ const (
 func (e SessionTopic) Valid() bool {
 	switch e {
 	case SessionTopicEnglishWords:
+		return true
+	case SessionTopicEnglishWordsEasy:
+		return true
+	case SessionTopicEnglishWordsMedium:
 		return true
 	case SessionTopicIndonesianPoliticianQuotes:
 		return true
@@ -69,7 +75,9 @@ func (e SessionTopic) Valid() bool {
 // Defines values for SessionTopicLeaderboard.
 const (
 	SessionTopicLeaderboardEnglishWords               SessionTopicLeaderboard = "english-words"
+	SessionTopicLeaderboardEnglishWordsEasy           SessionTopicLeaderboard = "english-words-easy"
 	SessionTopicLeaderboardEnglishWordsJuly2026       SessionTopicLeaderboard = "english-words-july-2026"
+	SessionTopicLeaderboardEnglishWordsMedium         SessionTopicLeaderboard = "english-words-medium"
 	SessionTopicLeaderboardIndonesianPoliticianQuotes SessionTopicLeaderboard = "indonesian-politician-quotes"
 )
 
@@ -78,7 +86,11 @@ func (e SessionTopicLeaderboard) Valid() bool {
 	switch e {
 	case SessionTopicLeaderboardEnglishWords:
 		return true
+	case SessionTopicLeaderboardEnglishWordsEasy:
+		return true
 	case SessionTopicLeaderboardEnglishWordsJuly2026:
+		return true
+	case SessionTopicLeaderboardEnglishWordsMedium:
 		return true
 	case SessionTopicLeaderboardIndonesianPoliticianQuotes:
 		return true

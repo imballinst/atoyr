@@ -407,11 +407,15 @@ components:
       type: string
       enum:
         - english-words
+        - english-words-easy
+        - english-words-medium
         - indonesian-politician-quotes
     SessionTopicLeaderboard:
       type: string
       enum:
         - english-words
+        - english-words-easy
+        - english-words-medium
         - indonesian-politician-quotes
         - english-words-july-2026
     LeaderboardPeriod:

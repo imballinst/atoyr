@@ -97,6 +97,21 @@ Scanner traffic hitting `/login`, `/register`, `/admin/login`, `/.env`, and `/ap
 
 Key files: `honeypot/`, `nginx.conf`, `Dockerfile`.
 
+### Word Difficulty (Easy / Medium / Hard)
+
+English Words is split into three difficulty pools instead of one. Difficulty is a client-facing setting; on the wire it maps onto topic ids:
+
+- **Build-time split** (`scripts/words/build-wordnet-json.mjs`): the generator reads polysemy (total senses across parts of speech) from the WordNet index files and writes `english-words-easy.json` (polysemy ≥ 3), `english-words-medium.json` (= 2), and `english-words.json` (≤ 1). Hard keeps the original `english-words` topic id on purpose: the pre-difficulty leaderboard partition stays populated and Hard sessions continue appending to it. Easy and Medium start fresh partitions.
+- **Why polysemy, not tagsense**: tagsense saturates (94% of the pool sits at 1–5 with no 0 bucket), while polysemy has a smooth long tail tracking commonness.
+- **No schema/DB changes**: sessions, leaderboard, dashboard, and blind-mode support reuse the topic axis. `BlindSupportedTopics` covers `english-words`, `english-words-easy`, and `english-words-medium`; `game_routes.go` accepts all of them normally (the old topic is playable again).
+- **Client settings v3** (`packages/client/app/lib/settings.ts`): adds `difficulty` (`easy`/`medium`/`hard`, default `hard` for both new and migrated players), storage key `atoyr:settings:v3` with a v2→v3 migration. `encodeSettings` is gone; `decodeSettings` still decodes legacy `?settings=` base64 links and fills in defaults.
+- **Topic resolution**: `resolveSessionTopic(settings)` maps `english-words` + hard → `english-words`, easy/medium → `english-words-easy|medium`. `splitSessionTopic`/`settingsFromSessionTopic` reverse-map server topics on resume (legacy `english-words` = Hard). The quotes topic passes through untouched.
+- **/play route** (`packages/client/app/routes/play.tsx`): share links are now `/play?topic=english-words&difficulty=easy&mode=blind` (defaults omitted by the Settings modal). The loader applies params via a discriminated union — the quotes variant has no difficulty and forces `vanilla` — persists them only when no game is in progress, and strips the params from the URL. The component is re-exported from `home.tsx`.
+- **Leaderboard**: two topics only (English Words, Indonesian Politician Quotes) plus the frozen "English Words, July 2026" board. Mode and Difficulty dropdowns appear only when English Words is selected; Difficulty=Hard queries the legacy `english-words` partition, Easy/Medium query their new ids. Standalone default is English Words + Hard. Only `english-words-july-2026` no longer receives new sessions.
+- **Dashboard**: `TOPIC_LABELS` in `web/static/index.html` covers `english-words`, `english-words-easy`, and `english-words-medium`.
+
+Key files: `scripts/words/build-wordnet-json.mjs`, `packages/server/topics/english-words*.json`, `packages/server/api.yaml`, `packages/server/internal/api/leaderboard_routes.go`, `packages/server/internal/services/stats.service.go`, `packages/client/app/lib/settings.ts`, `packages/client/app/routes/play.tsx`, `packages/client/app/components/SettingsModal.tsx`, `packages/client/app/components/ModeBanner.tsx`, `packages/client/app/components/Leaderboard.tsx`, `packages/server/web/static/index.html`.
+
 ### Client Dependency Notes
 
 A few `packages/client` dependencies are kept even though no application source file imports them directly:

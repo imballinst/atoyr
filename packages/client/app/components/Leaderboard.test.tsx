@@ -1,0 +1,51 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { SessionTopicLeaderboard } from '~/api/gen';
+
+import { Leaderboard } from './Leaderboard';
+
+vi.mock('../api/hooks', () => ({
+  useLeaderboard: vi.fn(() => ({ data: undefined, isFetching: false, error: null })),
+  useLeaderboardPercentile: vi.fn(() => ({ data: undefined })),
+}));
+
+function renderLeaderboard(settings?: { mode: 'vanilla' | 'blind'; topic: SessionTopicLeaderboard }) {
+  return render(<Leaderboard settings={settings} HeadingComponent="h2" />);
+}
+
+describe('Leaderboard', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('shows mode, topic, and difficulty selects with difficulty defaulting to Hard', () => {
+    renderLeaderboard();
+
+    expect(screen.getByLabelText('Mode')).toBeInTheDocument();
+    expect(screen.getByLabelText('Topic')).toBeInTheDocument();
+    expect(screen.getByLabelText('Difficulty')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Hard')).toBeInTheDocument();
+  });
+
+  it('hides the mode and difficulty selects for the quotes topic', async () => {
+    const user = userEvent.setup();
+    renderLeaderboard();
+
+    await user.selectOptions(screen.getByLabelText('Topic'), 'indonesian-politician-quotes');
+
+    expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Difficulty')).not.toBeInTheDocument();
+  });
+
+  it('hides the mode and difficulty selects for the frozen legacy boards', async () => {
+    const user = userEvent.setup();
+    renderLeaderboard();
+
+    await user.selectOptions(screen.getByLabelText('Topic'), 'english-words-july-2026');
+
+    expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Difficulty')).not.toBeInTheDocument();
+  });
+});
