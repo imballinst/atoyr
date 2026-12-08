@@ -88,7 +88,7 @@ jobs:
     steps:
       - name: Deploy Staging to Coolify
         run: |
-          curl --request GET '${{ secrets.COOLIFY_STAGING_DEPLOY_WEBHOOK }}' \
+          curl --request POST '${{ secrets.COOLIFY_STAGING_DEPLOY_WEBHOOK }}' \
                --header 'Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}'
 
   deploy-prod:
@@ -98,5 +98,5 @@ jobs:
     steps:
       - name: Deploy Production to Coolify
         run: |
-          curl --request GET '${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}' \
+          curl --request POST '${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}' \
                --header 'Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}'
