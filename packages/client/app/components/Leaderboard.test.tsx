@@ -48,4 +48,13 @@ describe('Leaderboard', () => {
     expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Difficulty')).not.toBeInTheDocument();
   });
+
+  it('seeds the selects from settings but keeps them visible and editable', () => {
+    renderLeaderboard({ mode: 'blind', topic: 'english-words-easy' });
+
+    expect(screen.getByLabelText('Mode')).toHaveDisplayValue('Blind');
+    expect(screen.getByLabelText('Topic')).toHaveDisplayValue('English Words');
+    expect(screen.getByLabelText('Difficulty')).toHaveDisplayValue('Easy');
+    expect(screen.getByLabelText('Topic')).toBeEnabled();
+  });
 });

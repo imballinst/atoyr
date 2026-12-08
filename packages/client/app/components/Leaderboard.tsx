@@ -114,7 +114,7 @@ export function Leaderboard({
       </p>
 
       <div className="flex gap-3 items-start flex-wrap">
-        {isEnglishWordsTopic && !settings && (
+        {isEnglishWordsTopic && (
           <div className="flex flex-col gap-1 text-dark-text-secondary">
             <label htmlFor={modeId} className="text-xs">
               Mode
@@ -134,34 +134,32 @@ export function Leaderboard({
           </div>
         )}
 
-        {!settings && (
-          <div className="flex flex-col gap-1 text-dark-text-secondary">
-            <label htmlFor={topicId} className="text-xs">
-              Topic
-            </label>
+        <div className="flex flex-col gap-1 text-dark-text-secondary">
+          <label htmlFor={topicId} className="text-xs">
+            Topic
+          </label>
 
-            <select
-              id={topicId}
-              className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
-              onChange={(e) => {
-                setTopicValue(e.target.value);
+          <select
+            id={topicId}
+            className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
+            onChange={(e) => {
+              setTopicValue(e.target.value);
 
-                if (e.target.value === 'indonesian-politician-quotes') {
-                  setMode('vanilla' as SessionMode);
-                }
-              }}
-              value={topicValue}
-            >
-              {LEADERBOARD_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+              if (e.target.value === 'indonesian-politician-quotes') {
+                setMode('vanilla' as SessionMode);
+              }
+            }}
+            value={topicValue}
+          >
+            {LEADERBOARD_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        {isEnglishWordsTopic && !settings && (
+        {isEnglishWordsTopic && (
           <div className="flex flex-col gap-1 text-dark-text-secondary">
             <label htmlFor={difficultyId} className="text-xs">
               Difficulty
