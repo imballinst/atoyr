@@ -76,10 +76,12 @@ function PeriodButtonGroup({ period, onChange }: PeriodButtonGroupProps) {
 export function Leaderboard({
   settings,
   limit,
+  isBoardSelectionShown = true,
   HeadingComponent,
 }: {
   settings?: LeaderboardSettings;
   limit?: number;
+  isBoardSelectionShown?: boolean;
   HeadingComponent: keyof JSX.IntrinsicElements;
 }) {
   const [mode, setMode] = useState(settings?.mode);
@@ -113,75 +115,77 @@ export function Leaderboard({
         {pretext} Order priority: more correct answers → more accuracy → earlier record time.
       </p>
 
-      <div className="flex gap-3 items-start flex-wrap">
-        {isEnglishWordsTopic && (
+      {isBoardSelectionShown && (
+        <div className="flex gap-3 items-start flex-wrap">
+          {isEnglishWordsTopic && (
+            <div className="flex flex-col gap-1 text-dark-text-secondary">
+              <label htmlFor={modeId} className="text-xs">
+                Mode
+              </label>
+
+              <select
+                id={modeId}
+                className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
+                onChange={(e) => {
+                  setMode(e.target.value as SessionMode);
+                }}
+                value={mode}
+              >
+                <option value="vanilla">Vanilla</option>
+                <option value="blind">Blind</option>
+              </select>
+            </div>
+          )}
+
           <div className="flex flex-col gap-1 text-dark-text-secondary">
-            <label htmlFor={modeId} className="text-xs">
-              Mode
+            <label htmlFor={topicId} className="text-xs">
+              Topic
             </label>
 
             <select
-              id={modeId}
+              id={topicId}
               className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
               onChange={(e) => {
-                setMode(e.target.value as SessionMode);
+                setTopicValue(e.target.value);
+
+                if (e.target.value === 'indonesian-politician-quotes') {
+                  setMode('vanilla' as SessionMode);
+                }
               }}
-              value={mode}
+              value={topicValue}
             >
-              <option value="vanilla">Vanilla</option>
-              <option value="blind">Blind</option>
-            </select>
-          </div>
-        )}
-
-        <div className="flex flex-col gap-1 text-dark-text-secondary">
-          <label htmlFor={topicId} className="text-xs">
-            Topic
-          </label>
-
-          <select
-            id={topicId}
-            className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
-            onChange={(e) => {
-              setTopicValue(e.target.value);
-
-              if (e.target.value === 'indonesian-politician-quotes') {
-                setMode('vanilla' as SessionMode);
-              }
-            }}
-            value={topicValue}
-          >
-            {LEADERBOARD_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {isEnglishWordsTopic && (
-          <div className="flex flex-col gap-1 text-dark-text-secondary">
-            <label htmlFor={difficultyId} className="text-xs">
-              Difficulty
-            </label>
-
-            <select
-              id={difficultyId}
-              className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
-              onChange={(e) => {
-                setDifficulty(e.target.value as LatestSchema['difficulty']);
-              }}
-              value={difficulty}
-            >
-              {DIFFICULTY_OPTIONS.map((opt) => (
+              {LEADERBOARD_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
             </select>
           </div>
-        )}
-      </div>
+
+          {isEnglishWordsTopic && (
+            <div className="flex flex-col gap-1 text-dark-text-secondary">
+              <label htmlFor={difficultyId} className="text-xs">
+                Difficulty
+              </label>
+
+              <select
+                id={difficultyId}
+                className="text-xs border border-dark-border-primary rounded px-2 py-1 bg-transparent"
+                onChange={(e) => {
+                  setDifficulty(e.target.value as LatestSchema['difficulty']);
+                }}
+                value={difficulty}
+              >
+                {DIFFICULTY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="text-dark-text-secondary text-sm">
         {leaderboardQuery.error ? (

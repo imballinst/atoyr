@@ -11,8 +11,8 @@ vi.mock('../api/hooks', () => ({
   useLeaderboardPercentile: vi.fn(() => ({ data: undefined })),
 }));
 
-function renderLeaderboard(settings?: { mode: 'vanilla' | 'blind'; topic: SessionTopicLeaderboard }) {
-  return render(<Leaderboard settings={settings} HeadingComponent="h2" />);
+function renderLeaderboard(settings?: { mode: 'vanilla' | 'blind'; topic: SessionTopicLeaderboard }, isBoardSelectionShown?: boolean) {
+  return render(<Leaderboard settings={settings} isBoardSelectionShown={isBoardSelectionShown} HeadingComponent="h2" />);
 }
 
 describe('Leaderboard', () => {
@@ -56,5 +56,17 @@ describe('Leaderboard', () => {
     expect(screen.getByLabelText('Topic')).toHaveDisplayValue('English Words');
     expect(screen.getByLabelText('Difficulty')).toHaveDisplayValue('Easy');
     expect(screen.getByLabelText('Topic')).toBeEnabled();
+  });
+
+  it('hides the board selects when isBoardSelectionShown is false but keeps the period group and queries from settings', async () => {
+    const { useLeaderboard } = await import('../api/hooks');
+
+    renderLeaderboard({ mode: 'blind', topic: 'english-words-easy' }, false);
+
+    expect(screen.getByRole('radiogroup', { name: 'Leaderboard period' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Topic')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Difficulty')).not.toBeInTheDocument();
+    expect(useLeaderboard).toHaveBeenCalledWith({ mode: 'blind', topic: 'english-words-easy' }, 'alltime', undefined, undefined);
   });
 });

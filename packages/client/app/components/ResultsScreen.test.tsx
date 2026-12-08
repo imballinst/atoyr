@@ -148,6 +148,14 @@ describe('ResultsScreen', () => {
     expect(useLeaderboardPercentile).toHaveBeenCalledWith(expect.any(Object), 'monthly');
   });
 
+  it('renders the leaderboard without topic, mode, and difficulty controls', () => {
+    renderScreen();
+
+    expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Topic')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Difficulty')).not.toBeInTheDocument();
+  });
+
   it('shows percentile above the leaderboard', () => {
     vi.mocked(useLeaderboardPercentile).mockReturnValue({ data: { percentile: 75, rank: 3 } } as any);
     vi.mocked(useLeaderboard).mockReturnValue({

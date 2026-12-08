@@ -190,9 +190,9 @@ export function GameScreen({
 
           return (
             <Fragment key={id}>
-              <div className={'absolute -translate-x-40 ' + className + ` ${classNames[0]}`}>{rendered}</div>
+              <div className={'absolute -translate-x-[min(10rem,calc(50vw_-_3rem))] ' + className + ` ${classNames[0]}`}>{rendered}</div>
               <div className={'absolute ' + className + ` ${classNames[1]}`}>{rendered}</div>
-              <div className={'absolute translate-x-40 ' + className + ` ${classNames[2]}`}>{rendered}</div>
+              <div className={'absolute translate-x-[min(10rem,calc(50vw_-_3rem))] ' + className + ` ${classNames[2]}`}>{rendered}</div>
             </Fragment>
           );
         })}

@@ -136,7 +136,12 @@ export function ResultsScreen({
       </div>
 
       <div className="pt-6 w-full min-h-[270px]">
-        <Leaderboard settings={{ mode: settings.mode, topic: resolveSessionTopic(settings) }} limit={5} HeadingComponent="h2" />
+        <Leaderboard
+          isBoardSelectionShown={false}
+          settings={{ mode: settings.mode, topic: resolveSessionTopic(settings) }}
+          limit={5}
+          HeadingComponent="h2"
+        />
       </div>
     </>
   );
