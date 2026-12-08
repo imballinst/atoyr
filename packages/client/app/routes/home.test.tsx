@@ -293,7 +293,7 @@ describe('clientLoader — share settings', () => {
 
     const result = clientLoader({ request: new Request(`http://localhost/?settings=${btoa(JSON.stringify(legacySharedPayload))}`) });
 
-    const migrated = { ...legacySharedPayload, difficulty: 'hard' as const };
+    const migrated = { ...legacySharedPayload, difficulty: 'medium' as const };
     expect(JSON.parse(localStorage.getItem(LATEST_STORAGE_KEY)!)).toEqual(migrated);
     expect(result).toEqual({ shouldFetch: false, settings: migrated });
 

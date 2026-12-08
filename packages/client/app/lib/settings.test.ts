@@ -24,12 +24,12 @@ describe('settings', () => {
     expect(localStorage.getItem(LATEST_STORAGE_KEY)).toBe(JSON.stringify(settings));
   });
 
-  it('migrates v2 settings to v3 with difficulty: hard', () => {
+  it('migrates v2 settings to v3: quotes gets medium, english-words gets hard', () => {
     localStorage.setItem('atoyr:settings:v2', JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes' }));
 
     const settings = readStoredSettings();
 
-    expect(settings).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes', difficulty: 'hard' });
+    expect(settings).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes', difficulty: 'medium' });
     expect(localStorage.getItem(LATEST_STORAGE_KEY)).toBe(JSON.stringify(settings));
   });
 
@@ -68,10 +68,14 @@ describe('decodeSettings (legacy share links)', () => {
     expect(decodeSettings(btoa('nope'))).toBeNull();
   });
 
-  it('fills in difficulty: hard for legacy v2 payloads', () => {
-    const decoded = decodeSettings(btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'english-words' })));
+  it('fills in difficulty: hard for legacy english-words payloads and medium for quotes', () => {
+    const englishWords = decodeSettings(btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'english-words' })));
 
-    expect(decoded).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
+    expect(englishWords).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
+
+    const quotes = decodeSettings(btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes' })));
+
+    expect(quotes).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes', difficulty: 'medium' });
   });
 
   it('returns null for an unknown mode value', () => {

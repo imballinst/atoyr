@@ -47,9 +47,13 @@ const MIGRATIONS = {
   },
   'atoyr:settings:v2': {
     schema: V2SettingsSchema,
-    up: (cur: V2SettingsSchema) => ({ ...cur, difficulty: 'hard' }) satisfies V3SettingsSchema,
+    up: (cur: V2SettingsSchema) => ({ ...cur, difficulty: defaultDifficulty(cur.topic) }) satisfies V3SettingsSchema,
   },
 };
+
+function defaultDifficulty(topic: V2SettingsSchema['topic']): LatestSchema['difficulty'] {
+  return topic === 'indonesian-politician-quotes' ? 'medium' : 'hard';
+}
 
 function parseSettings(value: string | null): V3SettingsSchema {
   if (value === null) return DEFAULT_LATEST_SCHEMA;
@@ -104,7 +108,7 @@ export function writeStoredSettings(value: LatestSchema): void {
 export function decodeSettings(payload: string): LatestSchema | null {
   try {
     const parsed = V3SettingsSchema.partial().parse(JSON.parse(atob(payload)));
-    return { ...DEFAULT_LATEST_SCHEMA, ...parsed };
+    return { ...DEFAULT_LATEST_SCHEMA, difficulty: defaultDifficulty(parsed.topic ?? 'english-words'), ...parsed };
   } catch {
     return null;
   }
@@ -118,7 +122,7 @@ export function resolveSessionTopic(settings: LatestSchema): SessionTopicId {
 
 export type SessionTopicId = LatestSchema['topic'] | 'english-words-easy' | 'english-words-medium';
 
-export function splitSessionTopic(topic: SessionTopicId): { base: LatestSchema['topic']; difficulty?: LatestSchema['difficulty'] } {
+export function parseSessionTopic(topic: SessionTopicId): { base: LatestSchema['topic']; difficulty?: LatestSchema['difficulty'] } {
   if (topic.startsWith('english-words-')) {
     const difficulty = topic.replace('english-words-', '');
     if (['easy', 'medium', 'hard'].includes(difficulty)) {
@@ -130,7 +134,7 @@ export function splitSessionTopic(topic: SessionTopicId): { base: LatestSchema['
 }
 
 export function settingsFromSessionTopic(topic: SessionTopicId, base: LatestSchema): LatestSchema {
-  const { base: baseTopic, difficulty } = splitSessionTopic(topic);
+  const { base: baseTopic, difficulty } = parseSessionTopic(topic);
   if (baseTopic === 'indonesian-politician-quotes') return { ...base, topic: baseTopic };
   return { ...base, topic: 'english-words', difficulty: difficulty ?? 'hard' };
 }

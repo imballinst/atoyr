@@ -4,7 +4,7 @@ import { useId, useState, type JSX } from 'react';
 
 import type { LeaderboardPeriod, SessionMode, SessionTopicLeaderboard } from '~/api/gen';
 import { getFinalScore } from '~/lib/game';
-import { splitSessionTopic, type LatestSchema } from '~/lib/settings';
+import { parseSessionTopic, type LatestSchema } from '~/lib/settings';
 
 import { useLeaderboard, useLeaderboardPercentile, type LeaderboardSettings } from '../api/hooks';
 
@@ -17,18 +17,18 @@ interface LeaderboardOption {
   label: string;
   value: string;
   topic: SessionTopicLeaderboard;
-  byDifficulty: boolean;
+  hasDifficulty: boolean;
 }
 
 const LEADERBOARD_OPTIONS: LeaderboardOption[] = [
-  { label: 'English Words', value: 'english-words', topic: 'english-words', byDifficulty: true },
+  { label: 'English Words', value: 'english-words', topic: 'english-words', hasDifficulty: true },
   {
     label: 'Indonesian Politician Quotes',
     value: 'indonesian-politician-quotes',
     topic: 'indonesian-politician-quotes',
-    byDifficulty: false,
+    hasDifficulty: false,
   },
-  { label: 'English Words, July 2026', value: 'english-words-july-2026', topic: 'english-words-july-2026', byDifficulty: false },
+  { label: 'English Words, July 2026', value: 'english-words-july-2026', topic: 'english-words-july-2026', hasDifficulty: false },
 ];
 
 const DIFFICULTY_OPTIONS: { value: LatestSchema['difficulty']; label: string }[] = [
@@ -92,8 +92,8 @@ export function Leaderboard({
 
   const selected = LEADERBOARD_OPTIONS.find((option) => option.value === topicValue) ?? LEADERBOARD_OPTIONS[0];
   const sessionTopic: SessionTopicLeaderboard =
-    selected.byDifficulty && difficulty !== 'hard' ? `english-words-${difficulty}` : selected.topic;
-  const isEnglishWordsTopic = selected.byDifficulty;
+    selected.hasDifficulty && difficulty !== 'hard' ? `english-words-${difficulty}` : selected.topic;
+  const isEnglishWordsTopic = selected.hasDifficulty;
   const leaderboardQuery = useLeaderboard({ mode, topic: sessionTopic }, period, undefined, limit);
   const percentileQuery = useLeaderboardPercentile({ mode, topic: sessionTopic }, period);
   const leaderboardEntries = leaderboardQuery.data?.entries;
@@ -114,7 +114,7 @@ export function Leaderboard({
       </p>
 
       <div className="flex gap-3 items-start flex-wrap">
-        {isEnglishWordsTopic && !settings?.mode && (
+        {isEnglishWordsTopic && !settings && (
           <div className="flex flex-col gap-1 text-dark-text-secondary">
             <label htmlFor={modeId} className="text-xs">
               Mode
@@ -134,7 +134,7 @@ export function Leaderboard({
           </div>
         )}
 
-        {!settings?.topic && (
+        {!settings && (
           <div className="flex flex-col gap-1 text-dark-text-secondary">
             <label htmlFor={topicId} className="text-xs">
               Topic
@@ -161,7 +161,7 @@ export function Leaderboard({
           </div>
         )}
 
-        {isEnglishWordsTopic && !settings?.topic && (
+        {isEnglishWordsTopic && !settings && (
           <div className="flex flex-col gap-1 text-dark-text-secondary">
             <label htmlFor={difficultyId} className="text-xs">
               Difficulty
@@ -235,7 +235,7 @@ function leaderboardSelection(topic?: SessionTopicLeaderboard): { value: string;
   if (!topic) return { value: 'english-words', difficulty: 'hard' };
   if (topic === 'english-words-july-2026') return { value: topic };
 
-  const { base, difficulty } = splitSessionTopic(topic);
+  const { base, difficulty } = parseSessionTopic(topic);
   return { value: base, difficulty };
 }
 

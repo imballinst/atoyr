@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ModeBanner, topicLabel } from './ModeBanner';
+import { ModeBanner } from './ModeBanner';
 
 describe('ModeBanner', () => {
   afterEach(() => {
@@ -13,13 +13,13 @@ describe('ModeBanner', () => {
       mode: 'vanilla' as const,
       topic: 'english-words' as const,
       difficulty: 'hard' as const,
-      expected: '🍦 Vanilla mode + English Words · Hard 🍦',
+      expected: '🍦 Vanilla mode + English Words (Hard) 🍦',
     },
     {
       mode: 'blind' as const,
       topic: 'english-words' as const,
       difficulty: 'easy' as const,
-      expected: '🚫 BLIND MODE + English Words · Easy 🚫',
+      expected: '🚫 BLIND MODE + English Words (Easy) 🚫',
     },
     {
       mode: 'vanilla' as const,
@@ -44,19 +44,5 @@ describe('ModeBanner', () => {
     render(<ModeBanner mode="vanilla" topic="indonesian-politician-quotes" difficulty="hard" />);
 
     expect(screen.getByRole('status')).toHaveAttribute('aria-label', 'Vanilla mode, Indonesian Politician Quotes topic');
-  });
-});
-
-describe('topicLabel', () => {
-  it.each([
-    { topic: 'english-words' as const, difficulty: 'easy' as const, expected: 'English Words · Easy' },
-    { topic: 'english-words' as const, difficulty: 'medium' as const, expected: 'English Words · Medium' },
-    { topic: 'english-words' as const, difficulty: 'hard' as const, expected: 'English Words · Hard' },
-  ])('appends the difficulty for $difficulty', ({ topic, difficulty, expected }) => {
-    expect(topicLabel(topic, difficulty)).toBe(expected);
-  });
-
-  it('omits the difficulty for the quotes topic', () => {
-    expect(topicLabel('indonesian-politician-quotes', 'easy')).toBe('Indonesian Politician Quotes');
   });
 });

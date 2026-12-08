@@ -1,3 +1,4 @@
+import { redirect } from 'react-router';
 import { z } from 'zod';
 
 import { hasGameEnded } from '~/lib/game';
@@ -19,26 +20,16 @@ const PlayParamsSchema = z.discriminatedUnion('topic', [
 
 export function clientLoader({ request }: { request: Request }) {
   const url = new URL(request.url);
-  const hasParams = ['topic', 'difficulty', 'mode'].some((key) => url.searchParams.has(key));
   const params = PlayParamsSchema.safeParse(Object.fromEntries(url.searchParams));
 
-  if (hasParams) {
-    if (params.success && hasGameEnded()) {
-      const current = readStoredSettings();
-      if (params.data.topic === 'english-words') {
-        writeStoredSettings({
-          ...current,
-          topic: 'english-words',
-          difficulty: params.data.difficulty,
-          mode: params.data.mode ?? 'vanilla',
-        });
-      } else {
-        writeStoredSettings({ ...current, topic: 'indonesian-politician-quotes', mode: 'vanilla' });
-      }
+  if (params.success && hasGameEnded()) {
+    const current = readStoredSettings();
+    if (params.data.topic === 'english-words') {
+      writeStoredSettings({ ...current, topic: 'english-words', difficulty: params.data.difficulty, mode: params.data.mode ?? 'vanilla' });
+    } else {
+      writeStoredSettings({ ...current, topic: 'indonesian-politician-quotes', mode: 'vanilla' });
     }
-
-    window.history.replaceState(null, '', url.pathname + url.hash);
   }
 
-  return { shouldFetch: !hasGameEnded(), settings: readStoredSettings() };
+  return redirect('/');
 }
