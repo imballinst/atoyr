@@ -18,20 +18,18 @@ function topicLabel(topic: LatestSchema['topic'], difficulty: LatestSchema['diff
 
 export function ModeBanner({ mode, topic, difficulty }: ModeBannerProps) {
   const isBlind = mode === 'blind';
-  const emoji = isBlind ? '🚫' : '🍦';
   const modeLabel = isBlind ? 'BLIND MODE' : 'Vanilla mode';
   const label = topicLabel(topic, difficulty);
-  const modeLabelAndTopic = `${modeLabel} + ${label}`;
 
   return (
     <div
-      className={`absolute top-0 w-full px-2 py-1 text-center text-xs font-bold whitespace-nowrap ${
+      className={`absolute top-0 w-full px-2 py-1 text-center text-xs sm:text-sm font-bold whitespace-nowrap ${
         isBlind ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'
       }`}
       role="status"
       aria-label={`${isBlind ? 'Blind' : 'Vanilla'} mode, ${label} topic`}
     >
-      {emoji} {modeLabelAndTopic} {emoji}
+      {modeLabel} + {label}
     </div>
   );
 }

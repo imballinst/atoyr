@@ -13,25 +13,25 @@ describe('ModeBanner', () => {
       mode: 'vanilla' as const,
       topic: 'english-words' as const,
       difficulty: 'hard' as const,
-      expected: '🍦 Vanilla mode + English Words (Hard) 🍦',
+      expected: 'Vanilla mode + English Words (Hard)',
     },
     {
       mode: 'blind' as const,
       topic: 'english-words' as const,
       difficulty: 'easy' as const,
-      expected: '🚫 BLIND MODE + English Words (Easy) 🚫',
+      expected: 'BLIND MODE + English Words (Easy)',
     },
     {
       mode: 'vanilla' as const,
       topic: 'indonesian-politician-quotes' as const,
       difficulty: 'hard' as const,
-      expected: '🍦 Vanilla mode + Indonesian Politician Quotes 🍦',
+      expected: 'Vanilla mode + Indonesian Politician Quotes',
     },
     {
       mode: 'blind' as const,
       topic: 'indonesian-politician-quotes' as const,
       difficulty: 'medium' as const,
-      expected: '🚫 BLIND MODE + Indonesian Politician Quotes 🚫',
+      expected: 'BLIND MODE + Indonesian Politician Quotes',
     },
   ])('renders topic label: $topic with mode: $mode and difficulty: $difficulty', ({ mode, topic, difficulty, expected }) => {
     render(<ModeBanner mode={mode} topic={topic} difficulty={difficulty} />);
