@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · Atoyr Admin</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: #0a0a0a;
+        color: #fafafa;
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 380px;
+        background: #171717;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        padding: 32px 28px;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .sub {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #a3a3a3;
+        text-align: center;
+      }
+      form {
+        margin-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: #d4d4d4;
+      }
+      input[type="email"],
+      input[type="password"] {
+        margin-top: 6px;
+        width: 100%;
+        padding: 9px 12px;
+        background: #0a0a0a;
+        border: 1px solid #404040;
+        border-radius: 8px;
+        color: #fafafa;
+        font-size: 14px;
+      }
+      input:focus {
+        outline: none;
+        border-color: #8b5cf6;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #a3a3a3;
+      }
+      button {
+        margin-top: 4px;
+        padding: 10px 12px;
+        background: #8b5cf6;
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.7;
+        cursor: wait;
+      }
+      .alt {
+        margin-top: 20px;
+        font-size: 13px;
+        color: #a3a3a3;
+        text-align: center;
+      }
+      a {
+        color: #8b5cf6;
+        text-decoration: none;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.65);
+      }
+      .popover {
+        width: 100%;
+        max-width: 320px;
+        background: #171717;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        padding: 28px 24px;
+        text-align: center;
+      }
+      .spinner {
+        width: 36px;
+        height: 36px;
+        margin: 0 auto 16px;
+        border: 3px solid #262626;
+        border-top-color: #8b5cf6;
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .popover h2 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .popover p {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #a3a3a3;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Atoyr Admin</h1>
+      <p class="sub">Sign in to manage deployments, metrics, and access.</p>
+      <form id="login-form">
+        <label>
+          Email
+          <input type="email" name="email" required autocomplete="username" />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" required autocomplete="current-password" />
+        </label>
+        <label class="row">
+          <input type="checkbox" name="remember" />
+          Remember this device
+        </label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p class="alt">No account? <a href="/register">Request access</a></p>
+    </main>
+    <div class="overlay" id="overlay" hidden>
+      <div class="popover">
+        <div class="spinner"></div>
+        <h2>Signing you in…</h2>
+        <p id="status-detail">Contacting authentication service</p>
+      </div>
+    </div>
+    <script>
+      var form = document.getElementById("login-form");
+      var overlay = document.getElementById("overlay");
+      var detail = document.getElementById("status-detail");
+      var button = form.querySelector("button");
+
+      var steps = [
+        "Contacting authentication service",
+        "Verifying credentials",
+        "Checking device trust",
+        "Establishing secure session",
+        "Almost there",
+      ];
+      var stepIndex = 0;
+      var stepTimer = null;
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        button.disabled = true;
+        overlay.hidden = false;
+        stepTimer = setInterval(function () {
+          stepIndex = (stepIndex + 1) % steps.length;
+          detail.textContent = steps[stepIndex];
+        }, 3000);
+        setTimeout(function () {
+          clearInterval(stepTimer);
+          window.location.replace("https://www.youtube.com/watch?v=oHg5SJYRHA0");
+        }, 60000);
+      });
+    </script>
+  </body>
+</html>

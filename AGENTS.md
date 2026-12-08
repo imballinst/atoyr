@@ -87,6 +87,16 @@ The project uses GitHub Actions → GHCR (private) → Coolify pull pattern:
 - **Deploy workflow** (`.github/workflows/deploy.yml`): Triggered on push to `main`. Builds and pushes to `ghcr.io/<repo>:latest` with GitHub Actions cache (`type=gha`), then curls the Coolify deploy webhook.
 - **Key files**: `Dockerfile`, `.dockerignore`, `nginx.conf`, `docker-entrypoint.sh`, `docker-compose.yml`, `.github/workflows/deploy.yml`.
 
+### Honeypot Routes
+
+Scanner traffic hitting `/login`, `/register`, `/admin/login`, `/.env`, and `/api-keys` gets fake loot served directly by nginx (exact-match locations that run before the SPA fallback and never touch the Go server):
+
+- **Fake login** (`honeypot/login.html`): shared page for all three login paths. Submitting shows an endless-loading popover that redirects to a rickroll after 60s.
+- **Fake credentials** (`honeypot/env.txt`, `honeypot/api-keys.txt`): realistic-looking `.env` and key dump with joke values, served as `text/plain`.
+- These responses are nginx-only, so they don't appear in the Go server's `/admin/stats` metrics. Scanners can be identified by grepping nginx access logs for these paths.
+
+Key files: `honeypot/`, `nginx.conf`, `Dockerfile`.
+
 ### Client Dependency Notes
 
 A few `packages/client` dependencies are kept even though no application source file imports them directly:

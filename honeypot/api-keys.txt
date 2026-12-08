@@ -1,0 +1,12 @@
+# Atoyr API key inventory
+# Exported 2026-12-01, contact infra@atoyr.game for rotation requests
+
+openai        sk-proj-f*ky0u_v3ry_much_7h15_15_n07_4_r34l_k3y
+anthropic     sk-ant-api03-41ar75uck5_l34rn_70_dr4w_y0u_c4n_r34d_17_bu7_y0u_c4n7_u53_17_60_0u751d3_4nd_70uch_50m3_6r455
+stripe        sk_live_57op_7ry1n6_70_57341_0ur_k3y5_7h4nk5
+sendgrid      SG.7h1515n074r34lk3y.7h15154l50f4k3570pr34d1n61
+github-ci     ghp_n1c3_7ry_bu7_7h15_0n3_15_f4k3_700
+google-maps   AIzaSy41ar75uck56o4w4yN0wP13453Th4nk5By3
+twilio        ACf*ky0uy0uc4n76377h154nyw4y:41ar75uck5
+sentry        sntrys_f*ky0u_7h15_15_n07_4_r34l_53n7ry_70k3n
+openai-dev    sk-proj-n0_u_c4n_h4v3_7h15_0n3_fr33_45_1n_fr33d0m

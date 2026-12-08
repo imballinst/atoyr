@@ -40,6 +40,9 @@ COPY packages/server/web/static/ /app/server/web/static/
 # Client SPA
 COPY --from=client-build /app/packages/client/build/client/ /usr/share/nginx/html/
 
+# Honeypot content
+COPY honeypot/ /usr/share/nginx/honeypot/
+
 # Nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
