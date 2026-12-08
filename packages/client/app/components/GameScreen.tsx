@@ -183,19 +183,20 @@ export function GameScreen({
         onClick={(letter) => handleLetterClick(letter, token, scrambled.length)}
       />
 
-      {feedback.map(({ id, isCorrect, classNames }) => {
-        const className =
-          'absolute px-4 py-2 rounded-full bg-black text-white text-sm font-medium pointer-events-none animate-float-up-fade';
-        const rendered = isCorrect ? '🎉' : '❌';
+      <div className="absolute inset-0 flex justify-center overflow-hidden pointer-events-none">
+        {feedback.map(({ id, isCorrect, classNames }) => {
+          const className = 'px-4 py-2 rounded-full bg-black text-white text-sm font-medium animate-float-up-fade';
+          const rendered = isCorrect ? '🎉' : '❌';
 
-        return (
-          <Fragment key={id}>
-            <div className={'-translate-x-40 ' + className + ` ${classNames[0]}`}>{rendered}</div>
-            <div className={className + ` ${classNames[1]}`}>{rendered}</div>
-            <div className={'translate-x-40 ' + className + ` ${classNames[2]}`}>{rendered}</div>
-          </Fragment>
-        );
-      })}
+          return (
+            <Fragment key={id}>
+              <div className={'absolute -translate-x-40 ' + className + ` ${classNames[0]}`}>{rendered}</div>
+              <div className={'absolute ' + className + ` ${classNames[1]}`}>{rendered}</div>
+              <div className={'absolute translate-x-40 ' + className + ` ${classNames[2]}`}>{rendered}</div>
+            </Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 }

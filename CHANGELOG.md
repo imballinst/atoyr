@@ -4,6 +4,7 @@
 
 - New feature: Added word difficulty for English Words: Easy, Medium, or Hard. If you are in the leaderboard prior to this change for English words, you'll be classified to the Hard difficulty.
 - New feature: Share links now use readable URLs like /play?topic=english-words&difficulty=easy&mode=blind instead of encoded settings. Old share links will not work anymore.
+- Bug fix: Fixed the horizontal and vertical scrollbars flashing on narrow screens when submitting an answer.
 - Added more quotes to Indonesian Politician Quotes.
 - Adjusted the mode banner: removed the icons on both sides.
 
