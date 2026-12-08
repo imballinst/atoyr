@@ -287,20 +287,19 @@ describe('clientLoader — share settings', () => {
   const legacySharedPayload = { autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes' };
   const existing: LatestSchema = { autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' };
 
-  it('applies legacy shared settings when no game is in progress and strips the URL param', () => {
+  it('ignores legacy shared settings and strips the URL param', () => {
     setGameEndsAt(-10);
     localStorage.setItem(LATEST_STORAGE_KEY, JSON.stringify(existing));
 
     const result = clientLoader({ request: new Request(`http://localhost/?settings=${btoa(JSON.stringify(legacySharedPayload))}`) });
 
-    const migrated = { ...legacySharedPayload, difficulty: 'medium' as const };
-    expect(JSON.parse(localStorage.getItem(LATEST_STORAGE_KEY)!)).toEqual(migrated);
-    expect(result).toEqual({ shouldFetch: false, settings: migrated });
+    expect(JSON.parse(localStorage.getItem(LATEST_STORAGE_KEY)!)).toEqual(existing);
+    expect(result).toEqual({ shouldFetch: false, settings: existing });
 
     expect(window.history.replaceState).toHaveBeenCalledWith(null, '', '/');
   });
 
-  it('ignores shared settings when a game is in progress but still strips the URL param', () => {
+  it('still strips the URL param when a game is in progress', () => {
     setGameEndsAt(30);
     localStorage.setItem(LATEST_STORAGE_KEY, JSON.stringify(existing));
 
@@ -312,7 +311,7 @@ describe('clientLoader — share settings', () => {
     expect(window.history.replaceState).toHaveBeenCalledWith(null, '', '/');
   });
 
-  it('ignores invalid base64 payloads', () => {
+  it('strips invalid base64 payloads too', () => {
     setGameEndsAt(-10);
     localStorage.setItem(LATEST_STORAGE_KEY, JSON.stringify(existing));
 

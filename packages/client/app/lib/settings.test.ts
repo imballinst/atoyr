@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
-  decodeSettings,
   LATEST_STORAGE_KEY,
   readStoredSettings,
   resolveSessionTopic,
@@ -48,46 +47,6 @@ describe('settings', () => {
     const settings = readStoredSettings();
 
     expect(settings).toEqual({ autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes', difficulty: 'easy' });
-  });
-});
-
-describe('decodeSettings (legacy share links)', () => {
-  const settings: LatestSchema = { autoVoice: true, mode: 'blind', topic: 'indonesian-politician-quotes', difficulty: 'easy' };
-
-  it('round-trips a full settings object', () => {
-    const decoded = decodeSettings(btoa(JSON.stringify(settings)));
-
-    expect(decoded).toEqual(settings);
-  });
-
-  it('returns null for non-base64 input', () => {
-    expect(decodeSettings('!!!not-base64')).toBeNull();
-  });
-
-  it('returns null for base64 of invalid JSON', () => {
-    expect(decodeSettings(btoa('nope'))).toBeNull();
-  });
-
-  it('fills in difficulty: hard for legacy english-words payloads and medium for quotes', () => {
-    const englishWords = decodeSettings(btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'english-words' })));
-
-    expect(englishWords).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
-
-    const quotes = decodeSettings(btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes' })));
-
-    expect(quotes).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'indonesian-politician-quotes', difficulty: 'medium' });
-  });
-
-  it('returns null for an unknown mode value', () => {
-    const bad = btoa(JSON.stringify({ autoVoice: false, mode: 'nonexistent', topic: 'english-words' }));
-
-    expect(decodeSettings(bad)).toBeNull();
-  });
-
-  it('returns null when required fields are missing', () => {
-    const partial = btoa(JSON.stringify({ autoVoice: false, mode: 'vanilla' }));
-
-    expect(decodeSettings(partial)).toEqual({ autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' });
   });
 });
 

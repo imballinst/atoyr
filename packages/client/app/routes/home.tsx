@@ -7,7 +7,7 @@ import { ModeBanner } from '~/components/ModeBanner';
 import { ResultsScreen } from '~/components/ResultsScreen';
 import { StartScreen } from '~/components/StartScreen';
 import { hasGameEnded } from '~/lib/game';
-import { decodeSettings, readStoredSettings, writeStoredSettings } from '~/lib/settings';
+import { readStoredSettings } from '~/lib/settings';
 
 export function meta() {
   return [{ title: 'Game | Atoyr' }, { name: 'description', content: 'Test your reflexes, climb the leaderboard.' }];
@@ -15,14 +15,8 @@ export function meta() {
 
 export function clientLoader({ request }: { request: Request }) {
   const url = new URL(request.url);
-  const settingsParam = url.searchParams.get('settings');
 
-  if (settingsParam !== null) {
-    if (hasGameEnded()) {
-      const parsed = decodeSettings(settingsParam);
-      if (parsed !== null) writeStoredSettings(parsed);
-    }
-
+  if (url.searchParams.has('settings')) {
     window.history.replaceState(null, '', url.pathname + url.hash);
   }
 

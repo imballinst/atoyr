@@ -105,15 +105,6 @@ export function writeStoredSettings(value: LatestSchema): void {
   localStorage.setItem(LATEST_STORAGE_KEY, JSON.stringify(value));
 }
 
-export function decodeSettings(payload: string): LatestSchema | null {
-  try {
-    const parsed = V3SettingsSchema.partial().parse(JSON.parse(atob(payload)));
-    return { ...DEFAULT_LATEST_SCHEMA, difficulty: defaultDifficulty(parsed.topic ?? 'english-words'), ...parsed };
-  } catch {
-    return null;
-  }
-}
-
 export function resolveSessionTopic(settings: LatestSchema): SessionTopicId {
   if (settings.topic === 'indonesian-politician-quotes') return settings.topic;
   if (settings.difficulty === 'hard') return 'english-words';

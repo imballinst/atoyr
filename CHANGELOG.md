@@ -2,11 +2,10 @@
 
 ## Week 2
 
-- New feature: Added word difficulty for English Words; pick Easy, Medium, or Hard in the Settings modal. Easy and Medium have their own leaderboards, and Hard continues the existing English Words leaderboard.
-- New feature: Share links now use readable URLs like /play?topic=english-words&difficulty=easy&mode=blind instead of encoded settings. Old share links still work.
-- Adjusted the English Words pool: Easy contains common words with several meanings, Medium words you have probably seen before, and Hard obscure dictionary words.
+- New feature: Added word difficulty for English Words: Easy, Medium, or Hard. If you are in the leaderboard prior to this change for English words, you'll be classified to the Hard difficulty.
+- New feature: Share links now use readable URLs like /play?topic=english-words&difficulty=easy&mode=blind instead of encoded settings. Old share links will not work anymore.
 - Added more quotes to Indonesian Politician Quotes.
-- Adjusted the mode banner: larger text on bigger screens and removed the icons on both sides.
+- Adjusted the mode banner: removed the icons on both sides.
 
 # September 2026
 
