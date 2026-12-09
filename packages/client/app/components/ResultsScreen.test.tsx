@@ -145,7 +145,7 @@ describe('ResultsScreen', () => {
     await user.click(screen.getByRole('radio', { name: 'This month' }));
 
     expect(useLeaderboard).toHaveBeenCalledWith(expect.any(Object), 'monthly', undefined, 5);
-    expect(useLeaderboardPercentile).toHaveBeenCalledWith(expect.any(Object), 'monthly');
+    expect(useLeaderboardPercentile).toHaveBeenCalledWith(expect.any(Object), 'monthly', { enabled: true });
   });
 
   it('renders the leaderboard without topic, mode, and difficulty controls', () => {

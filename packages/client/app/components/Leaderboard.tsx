@@ -77,11 +77,13 @@ export function Leaderboard({
   settings,
   limit,
   isBoardSelectionShown = true,
+  isPlacementShown = false,
   HeadingComponent,
 }: {
   settings?: LeaderboardSettings;
   limit?: number;
   isBoardSelectionShown?: boolean;
+  isPlacementShown?: boolean;
   HeadingComponent: keyof JSX.IntrinsicElements;
 }) {
   const [mode, setMode] = useState(settings?.mode);
@@ -97,12 +99,12 @@ export function Leaderboard({
     selected.hasDifficulty && difficulty !== 'hard' ? `english-words-${difficulty}` : selected.topic;
   const isEnglishWordsTopic = selected.hasDifficulty;
   const leaderboardQuery = useLeaderboard({ mode, topic: sessionTopic }, period, undefined, limit);
-  const percentileQuery = useLeaderboardPercentile({ mode, topic: sessionTopic }, period);
+  const percentileQuery = useLeaderboardPercentile({ mode, topic: sessionTopic }, period, { enabled: isPlacementShown });
   const leaderboardEntries = leaderboardQuery.data?.entries;
   const percentile = percentileQuery.data?.percentile;
   const rank = percentileQuery.data?.rank;
 
-  const pretext = buildPretext({ percentile, rank });
+  const pretext = isPlacementShown ? buildPretext({ percentile, rank }) : '';
 
   return (
     <div className="flex flex-col h-full w-full gap-y-2">

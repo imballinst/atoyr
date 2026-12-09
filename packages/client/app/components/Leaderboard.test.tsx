@@ -11,8 +11,19 @@ vi.mock('../api/hooks', () => ({
   useLeaderboardPercentile: vi.fn(() => ({ data: undefined })),
 }));
 
-function renderLeaderboard(settings?: { mode: 'vanilla' | 'blind'; topic: SessionTopicLeaderboard }, isBoardSelectionShown?: boolean) {
-  return render(<Leaderboard settings={settings} isBoardSelectionShown={isBoardSelectionShown} HeadingComponent="h2" />);
+function renderLeaderboard(
+  settings?: { mode: 'vanilla' | 'blind'; topic: SessionTopicLeaderboard },
+  isBoardSelectionShown?: boolean,
+  isPlacementShown?: boolean,
+) {
+  return render(
+    <Leaderboard
+      settings={settings}
+      isBoardSelectionShown={isBoardSelectionShown}
+      isPlacementShown={isPlacementShown}
+      HeadingComponent="h2"
+    />,
+  );
 }
 
 describe('Leaderboard', () => {
@@ -68,5 +79,37 @@ describe('Leaderboard', () => {
     expect(screen.queryByLabelText('Topic')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Difficulty')).not.toBeInTheDocument();
     expect(useLeaderboard).toHaveBeenCalledWith({ mode: 'blind', topic: 'english-words-easy' }, 'alltime', undefined, undefined);
+  });
+
+  it.each([
+    {
+      description: 'hides the placement line and disables the percentile query by default',
+      isPlacementShown: undefined,
+      isEnabled: false,
+      isPlacementTextShown: false,
+    },
+    {
+      description: 'shows the placement line when isPlacementShown is true',
+      isPlacementShown: true,
+      isEnabled: true,
+      isPlacementTextShown: true,
+    },
+  ])('$description', async ({ isPlacementShown, isEnabled, isPlacementTextShown }) => {
+    const { useLeaderboardPercentile } = await import('../api/hooks');
+    vi.mocked(useLeaderboardPercentile).mockReturnValueOnce({ data: { percentile: 75, rank: 3 } } as any);
+
+    renderLeaderboard(undefined, undefined, isPlacementShown);
+
+    const placementText = screen.queryByText(
+      (_, element) => element?.tagName === 'P' && element?.textContent.includes('Your result was better than 75% of players!'),
+    );
+
+    if (isPlacementTextShown) {
+      expect(placementText).toBeInTheDocument();
+    } else {
+      expect(placementText).not.toBeInTheDocument();
+    }
+
+    expect(useLeaderboardPercentile).toHaveBeenCalledWith(expect.any(Object), 'alltime', { enabled: isEnabled });
   });
 });

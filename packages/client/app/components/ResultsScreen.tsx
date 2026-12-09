@@ -138,6 +138,7 @@ export function ResultsScreen({
       <div className="pt-6 w-full min-h-[270px]">
         <Leaderboard
           isBoardSelectionShown={false}
+          isPlacementShown
           settings={{ mode: settings.mode, topic: resolveSessionTopic(settings) }}
           limit={5}
           HeadingComponent="h2"

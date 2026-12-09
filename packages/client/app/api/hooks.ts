@@ -264,7 +264,11 @@ export function useLeaderboard(settings?: LeaderboardSettings, period: Leaderboa
   );
 }
 
-export function useLeaderboardPercentile(settings?: LeaderboardSettings, period: LeaderboardPeriod = 'alltime') {
+export function useLeaderboardPercentile(
+  settings?: LeaderboardSettings,
+  period: LeaderboardPeriod = 'alltime',
+  options?: { enabled?: boolean },
+) {
   const effectiveTopic = settings?.topic === 'english-words-july-2026' ? undefined : settings?.topic;
 
   return apiQuery.useQuery(
@@ -279,7 +283,7 @@ export function useLeaderboardPercentile(settings?: LeaderboardSettings, period:
         },
       },
     },
-    QUERY_OPTS,
+    { ...QUERY_OPTS, enabled: options?.enabled },
   );
 }
 
