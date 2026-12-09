@@ -10,3 +10,5 @@ google-maps   AIzaSy41ar75uck56o4w4yN0wP13453Th4nk5By3
 twilio        ACf*ky0uy0uc4n76377h154nyw4y:41ar75uck5
 sentry        sntrys_f*ky0u_7h15_15_n07_4_r34l_53n7ry_70k3n
 openai-dev    sk-proj-n0_u_c4n_h4v3_7h15_0n3_fr33_45_1n_fr33d0m
+xai           xai-n1c3_7ry_bu7_6r0k_w0n7_734ch_y0u_h0w_70_dr4w
+bedrock       AKIAIOSFODNN7EXAMPLE (full profile in the production .env)

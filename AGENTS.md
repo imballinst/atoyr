@@ -89,10 +89,10 @@ The project uses GitHub Actions → GHCR (private) → Coolify pull pattern:
 
 ### Honeypot Routes
 
-Scanner traffic hitting `/login`, `/register`, `/admin/login`, `/.env`, and `/api-keys` gets fake loot served directly by nginx (exact-match locations that run before the SPA fallback and never touch the Go server):
+Scanner traffic hitting `/login`, `/register`, `/admin/login`, `/.env` (plus `.env.production`, `.env.local`, `.env.backup` aliases), and `/api-keys` gets fake loot served directly by nginx (exact-match locations that run before the SPA fallback and never touch the Go server):
 
 - **Fake login** (`honeypot/login.html`): shared page for all three login paths. Submitting shows an endless-loading popover that redirects to a rickroll after 60s.
-- **Fake credentials** (`honeypot/env.txt`, `honeypot/api-keys.txt`): realistic-looking `.env` and key dump with joke values, served as `text/plain`.
+- **Fake credentials** (`honeypot/env.txt`, `honeypot/api-keys.txt`): realistic-looking `.env` and key inventory (OpenAI, Anthropic, Grok/xAI, AWS/Bedrock, etc.), all with joke values. The two dumps share the same key values; when adding or changing a key, update both. Served as `text/plain` via `default_type` in each location because nginx derives Content-Type from the request URI extension, not the aliased file.
 - These responses are nginx-only, so they don't appear in the Go server's `/admin/stats` metrics. Scanners can be identified by grepping nginx access logs for these paths.
 
 Key files: `honeypot/`, `nginx.conf`, `Dockerfile`.
