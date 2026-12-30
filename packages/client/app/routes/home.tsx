@@ -10,7 +10,7 @@ import { hasGameEnded } from '~/lib/game';
 import { readStoredSettings } from '~/lib/settings';
 
 export function meta() {
-  return [{ title: 'Game | Atoyr' }, { name: 'description', content: 'Test your reflexes, climb the leaderboard.' }];
+  return [{ title: 'Game | Atoyr' }, { name: 'description', content: 'Test your reflexes by guessing scrambled words within 30 seconds.' }];
 }
 
 export function clientLoader({ request }: { request: Request }) {
