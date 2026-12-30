@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid';
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import type { GameState } from '~/lib/game';
+import { isSpeechSynthesisSupported } from '~/lib/speech';
 
 import { Keyboard } from './Keyboard';
 import { StatsBar } from './StatsBar';
@@ -35,6 +36,7 @@ export function GameScreen({
   const [feedback, setFeedback] = useState<Array<{ id: string; isCorrect: boolean; classNames: [string, string, string] }>>([]);
 
   const answerRef = useRef(answer);
+  const isAutoVoiceEnabled = settings.autoVoice && isSpeechSynthesisSupported();
 
   const showFeedback = (isCorrect: boolean) => {
     const id = nanoid();
@@ -80,7 +82,7 @@ export function GameScreen({
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      window.speechSynthesis.cancel();
+      window.speechSynthesis?.cancel();
     };
     // handleLetterClick/handleBackspace read answerRef.current (always latest);
     // submitIfComplete closes over onSubmit/token from this render.
@@ -90,12 +92,12 @@ export function GameScreen({
 
   useEffect(() => {
     const speakTimeout = setTimeout(() => {
-      if (settings.autoVoice) {
+      if (isAutoVoiceEnabled) {
         speakLetters(scrambled, definition, lang);
       }
     }, 50);
     return () => clearTimeout(speakTimeout);
-  }, [scrambled, definition, settings.autoVoice, lang]);
+  }, [scrambled, definition, isAutoVoiceEnabled, lang]);
 
   const accuracy = totalAttempts > 0 ? ((score / totalAttempts) * 100).toFixed(1) : '0.0';
   const bestStreak = Math.max(...correctAttemptTimestamps.map((attempts) => attempts.length), 0);
@@ -118,7 +120,7 @@ export function GameScreen({
       <div className="h-[114px] w-full">
         <div
           className="h-full border border-dark-bg-tertiary p-4 rounded-lg text-center justify-center items-center flex text-sm italic text-dark-text-secondary w-full overflow-hidden"
-          hidden={settings.mode === 'blind' || settings.autoVoice}
+          hidden={settings.mode === 'blind' || isAutoVoiceEnabled}
         >
           <div className="line-clamp-4">{definitionContent}</div>
         </div>
@@ -131,7 +133,7 @@ export function GameScreen({
         aria-atomic="true"
         aria-label={`Letters to unscramble: ${scrambled}`}
       >
-        {settings.autoVoice ? (
+        {isAutoVoiceEnabled ? (
           <div className="sr-only">
             {scrambled.split('').map((letter, i) => (
               <span key={i}>{letter}</span>
@@ -209,18 +211,19 @@ function makeUtterance(text: string, lang: string) {
 }
 
 function speakLetters(letters: string, definition: string, lang: string) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
+  if (!isSpeechSynthesisSupported()) return;
+  const { speechSynthesis } = window;
+  speechSynthesis.cancel();
 
   if (definition) {
     const speechDefinition = definition.replace(/<template>(-<template>)?/g, TEMPLATE_PRONUNCIATION[lang] ?? '...');
     const definitionUtterance = makeUtterance(speechDefinition, lang);
     definitionUtterance.rate = 0.75;
-    window.speechSynthesis.speak(definitionUtterance);
+    speechSynthesis.speak(definitionUtterance);
   }
 
   letters.split('').forEach((letter) => {
-    window.speechSynthesis.speak(makeUtterance(letter, lang));
+    speechSynthesis.speak(makeUtterance(letter, lang));
   });
 }
 

@@ -17,3 +17,21 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: vi.fn(),
   })),
 });
+
+Object.defineProperty(window, 'speechSynthesis', {
+  writable: true,
+  configurable: true,
+  value: { speak: vi.fn(), cancel: vi.fn(), getVoices: () => [] },
+});
+
+Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+  writable: true,
+  configurable: true,
+  value: class {
+    text: string;
+    rate = 1;
+    constructor(text: string) {
+      this.text = text;
+    }
+  },
+});

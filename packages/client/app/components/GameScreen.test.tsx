@@ -110,6 +110,7 @@ describe('GameScreen', () => {
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
   });
 
   it('renders the definition, timer, score and accuracy', () => {
@@ -267,6 +268,23 @@ describe('GameScreen', () => {
     renderScreen({ settings: { autoVoice: false, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' } });
 
     expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
+  });
+
+  it.each(['speechSynthesis', 'SpeechSynthesisUtterance'] as const)('does not throw when %s is unavailable', async (missingKey) => {
+    const user = userEvent.setup();
+    vi.stubGlobal(missingKey, undefined);
+    const { unmount } = renderScreen();
+
+    await user.click(screen.getByRole('button', { name: 'Speak letters' }));
+    expect(() => unmount()).not.toThrow();
+  });
+
+  it('shows scrambled letters when autoVoice is on but speech synthesis is unavailable', () => {
+    vi.stubGlobal('speechSynthesis', undefined);
+    const { container } = renderScreen({ settings: { autoVoice: true, mode: 'vanilla', topic: 'english-words', difficulty: 'hard' } });
+
+    expect(scrambledTileCount(container)).toBe(5);
+    expect(screen.getByText(DEFAULT_DEFINITION)).toBeVisible();
   });
 
   it('auto-speaks on mount when autoVoice is on', async () => {

@@ -77,6 +77,37 @@ describe('SettingsModal — share settings', () => {
   });
 });
 
+describe('SettingsModal — text-to-speech', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the text-to-speech setting when speech synthesis is supported', async () => {
+    vi.stubGlobal('speechSynthesis', {});
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    renderModal();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+
+    expect(screen.getByText('Text-to-speech')).toBeInTheDocument();
+  });
+
+  it.each(['speechSynthesis', 'SpeechSynthesisUtterance'] as const)(
+    'hides the text-to-speech setting when %s is unavailable',
+    async (missingKey) => {
+      vi.stubGlobal('speechSynthesis', {});
+      vi.stubGlobal('SpeechSynthesisUtterance', class {});
+      vi.stubGlobal(missingKey, undefined);
+      renderModal();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+
+      expect(screen.queryByText('Text-to-speech')).not.toBeInTheDocument();
+    },
+  );
+});
+
 describe('SettingsModal — difficulty', () => {
   afterEach(() => {
     cleanup();

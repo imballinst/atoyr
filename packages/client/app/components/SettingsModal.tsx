@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import type { SessionMode } from '~/api/gen';
 import type { LatestSchema } from '~/lib/settings';
+import { isSpeechSynthesisSupported } from '~/lib/speech';
 
 import { SharedDialog } from './Dialog';
 
@@ -18,6 +19,7 @@ export function SettingsModal({ triggerText = 'Settings', triggerClassnames = ''
   const difficultyId = useId();
   const isIndonesianTopic = settings.topic === 'indonesian-politician-quotes';
   const isEnglishTopic = settings.topic === 'english-words';
+  const isTextToSpeechSupported = isSpeechSynthesisSupported();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -165,30 +167,32 @@ export function SettingsModal({ triggerText = 'Settings', triggerClassnames = ''
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-sm">Text-to-speech</div>
+        {isTextToSpeechSupported && (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sm">Text-to-speech</div>
 
-            <div className="flex items-center gap-x-2">
-              <label htmlFor="auto-voice" className="text-sm text-left text-dark-text-secondary cursor-pointer flex-1">
-                {settings.autoVoice ? 'Enabled' : 'Disabled'}
-              </label>
+              <div className="flex items-center gap-x-2">
+                <label htmlFor="auto-voice" className="text-sm text-left text-dark-text-secondary cursor-pointer flex-1">
+                  {settings.autoVoice ? 'Enabled' : 'Disabled'}
+                </label>
 
-              <input
-                type="checkbox"
-                id="auto-voice"
-                checked={settings.autoVoice}
-                onChange={handleAutoVoiceChange}
-                className="w-4 h-4 cursor-pointer"
-              />
+                <input
+                  type="checkbox"
+                  id="auto-voice"
+                  checked={settings.autoVoice}
+                  onChange={handleAutoVoiceChange}
+                  className="w-4 h-4 cursor-pointer"
+                />
+              </div>
             </div>
-          </div>
 
-          <p className="text-xs text-dark-text-secondary text-left">
-            Uses your browser's built-in text-to-speech functionality. You will get 5 extra seconds for each word, but the scrambled letters
-            will only be shown for screen readers.
-          </p>
-        </div>
+            <p className="text-xs text-dark-text-secondary text-left">
+              Uses your browser's built-in text-to-speech functionality. You will get 5 extra seconds for each word, but the scrambled
+              letters will only be shown for screen readers.
+            </p>
+          </div>
+        )}
 
         <div className="border-t border-dark-border-primary pt-4">
           <p className="text-xs text-dark-text-secondary text-left mb-2">Share your current settings:</p>
